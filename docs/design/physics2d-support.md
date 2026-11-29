@@ -2,7 +2,7 @@
 
 TCC（`com.utj.charactercontroller`）のキャラクタを、`Collider2D`（`BoxCollider2D`・`TilemapCollider2D` など）で作ったステージの上で動かせるようにする。対象は、横から見た 2D のアクションゲーム（XY 平面で動き、Y が上）。
 
-- チケット: [TSK-00003](../tickets/done/TSK-00003-physics2d-brain-and-checks.md)
+- チケット: [TSK-00003](../tickets/done/TSK-00003-physics2d-brain-and-checks.md)、[TSK-00005](../tickets/active/TSK-00005-physics2d-one-way-platform.md)（一方通行の足場と動く床）
 
 ## カテゴリ
 
@@ -30,6 +30,7 @@ Control と Effect は、Check をインターフェース（`IGroundContact`・
 - **物理シミュレーションは使わない。** キャラクタの `Rigidbody2D` は Kinematic にする（物理エンジンからは動かされない）。重力は従来どおり TCC の `Gravity` が速度として出す
 - **当たり判定は `Physics2D` の判定 API で行う。** キャラクタの形（カプセル）を移動方向に飛ばし、当たる位置を調べる
 - **既存のコードは変更しない。** 2D 版は、既存の Brain・Check と同じインターフェース・同じ基底クラス（`BrainBase`）で、別のクラスとして追加する。3D 版の挙動は変わらない
+  - 例外: 2D と共通で使う Effect（`MoveWithPlatform`）は、2D で必要になった機能を足す。既定の挙動は変えない（PHS-00650（一方通行の足場と動く床））
 - **既存の 3D の部品と混ぜない。** 2D のキャラクタには、2D 版の Brain と Check を付ける。`CharacterController`・`Collider`（3D）は付けない
 
 ## PHS-00300: 構成
@@ -40,12 +41,13 @@ Runtime/Extensions/Physics2DSupport/
 ├── CharacterBrain2D.cs        Brain（BrainBase の派生）
 ├── GroundCheck2D.cs           IGroundContact / IGroundObject
 ├── HeadContactCheck2D.cs      IOverheadDetection（JumpControl が必須とする）
+├── OneWayPlatform2D.cs        一方通行の足場の目印（Modifier）
 └── Physics2DSupportUtility.cs  メニューのパス、自分のコライダーの一覧、判定の共通処理（internal）
 ```
 
 - アセンブリ `TinyCharacterController.Physics2D` は `Utj.TinyCharacterController` と `Utj.BatchProcess`（`UpdateTiming` がある）を参照する
 - 2D 物理のモジュール（`com.unity.modules.physics2d`）が無効なプロジェクトではコンパイルしない（`versionDefines` で定義を作り、`defineConstraints` で条件にする）。`SUPPORT_TCC` は条件にしない
-- 名前空間は既存と同じにする（`Unity.TinyCharacterController.Brain`・`Unity.TinyCharacterController.Check`）
+- 名前空間は既存と同じにする（`Unity.TinyCharacterController.Brain`・`Unity.TinyCharacterController.Check`・`Unity.TinyCharacterController.Modifier`）
 - 既存の Check と同じように、`CharacterSettings` の `Height`・`Radius`・`EnvironmentLayer` を使う
 
 ## PHS-00400: CharacterBrain2D
@@ -103,11 +105,47 @@ TCC の向きは Y 軸まわりの回転（ヨー）で、`TurnSpeed` に応じ�
 
 `JumpControl` は `IOverheadDetection` を必須にしている（ないと実行時に例外になる）。そのため、ジャンプを使うには天井の判定も必要になる。`HeadContactCheck` と同じ判定を、`Physics2D.CircleCast`（真上に向けて飛ばす）で行う。
 
+## PHS-00650: 一方通行の足場と動く床
+
+横と下からはすり抜け、上面には乗れる足場（すり抜け床）。動く足場にすると、乗ったキャラクタが一緒に動く。
+
+### 指定
+
+- 目印のコンポーネント `OneWayPlatform2D` を、`Collider2D` と同じ GameObject に付ける。既存の `MovePlatform` と同じ形にした。3D と共通の `CharacterSettings` を変えずに済み、動かない足場にも使える
+- Unity の `PlatformEffector2D` は物理シミュレーションの接触に効くもので、`Physics2D` の判定 API には効かないので使わない
+- 上面は、コライダーの AABB の上端（`Collider2D.bounds.max.y`）とする。回転した足場・斜面には対応しない
+
+### 乗れるかどうか
+
+キャラクタの足元（Transform の位置）が、上面 − 許容幅（`_tolerance`。既定 0.05）より上にあるときだけ、足場として扱う（`OneWayPlatform2D.CanStandOn`）。
+
+- 上面には、今の上面と、前のフレームの終わり（`LateUpdate`）の上面の低いほうを使う。足場が先に上へ動くと、キャラクタが動く前に足元が上面より下に入る。このときにすり抜けないようにするため
+- 天井と上昇する足場に挟まれたときは、天井に押し下げられて乗れなくなり、足場をすり抜けて落ちる
+
+### 各部品での扱い
+
+| 部品 | 扱い |
+|---|---|
+| `CharacterBrain2D` の移動（`CastCapsule`） | 下向きの移動で、法線が上向きの面に当たり、乗れるときだけ止まる。それ以外は無視する |
+| `CharacterBrain2D` の押し出し（`Depenetrate`） | ふつうのコライダーとの重なりを先に解消する。それがなくなってから、乗れる足場があれば上面 + `_skinWidth` まで真上に押し出す。乗れない足場は押し出さない（横から重なってきた足場に押されない） |
+| `GroundCheck2D` | 乗れるときだけ地面にする |
+| `HeadContactCheck2D` | 無視する |
+
+判定の共通処理（`Physics2DQueryUtility.ClosestHit`）は、一方通行の足場の扱い（`OneWayMode`: ふつうのコライダーと同じ・乗れるときだけ・無視）を引数で受け取る。
+
+### 動く床
+
+- `MoveWithPlatform` は、`IGroundObject.GroundObject` と、その `Transform` の動きだけを使うので、2D でもそのまま動く（PHS-00500（GroundCheck2D））。足場に `MovePlatform` を付ける
+- `MoveWithPlatform` は EarlyUpdate（`Order.EarlyUpdateBrain` = -101）で床の動きを読む。床を動かすスクリプトはそれより前に動かす。後で動かすと、追従が 1 フレーム遅れる
+- `MoveWithPlatform` に足したもの（3D でも同じ）
+  - `OnDisable` で、乗っている床と速度を消す。無効の間に床が動いた・ワープした分が、有効に戻したときにキャラクタに加わらないようにするため
+  - `InheritVelocityOnLeave`: 床から離れたときに、床の速度を引き継ぐか。既定は true（これまでと同じ）
+
 ## PHS-00700: 未決事項
 
 | 項目 | 内容 |
 |---|---|
-| 位置の同期 | Transform で動かしたほかのコライダーを判定 API が見るのは、物理の位置の同期の後になる（`Physics2D.SyncTransforms`、または物理の更新）。動く床などで判定が1フレーム遅れるかを確認する |
+| 位置の同期 | Transform で動かしたほかのコライダーを判定 API が見るのは、物理の位置の同期の後になる（`Physics2D.SyncTransforms`、または物理の更新）。動く床は `Rigidbody2D.position` も合わせて動かせば、すぐに判定に反映される（テストはこの形）。Transform だけで動かした場合は確認していない |
 | 壁の判定 | `WallCheck` の 2D 版。必要になったら作る |
 | `ExtraForce` | 吹き飛んだ先のコライダーを 3D の `CapsuleCast` で調べてイベントを出している。2D では、このイベントが出ない（移動そのものは Brain が壁で止める） |
 | `Gravity` の重力の値 | `Physics.gravity`（3D の設定）を使う。`Physics2D.gravity` に切り替えるかは、必要になったら決める |

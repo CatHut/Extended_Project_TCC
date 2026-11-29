@@ -8,6 +8,7 @@
 
 ## Features and Operation:
 - **Ground Detection**: Detects contact with 2D colliders and determines whether the character is on the ground. The targets are the layers in `CharacterSettings.EnvironmentLayer`, excluding triggers and the character's own colliders.
+- **One-Way Platforms**: A collider with `OneWayPlatform2D` is ground only while the feet are above its top surface (the character can stand on it). `Raycast` treats the start position as the feet.
 - **Ground Contact Information**: Provides the distance to the ground, the surface normal, the contact point and the ground object.
 - **Ground Object Change Notification**: Invokes a Unity event when the ground object changes. It can be used with `MoveWithPlatform`.
 

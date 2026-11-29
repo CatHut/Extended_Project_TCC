@@ -178,7 +178,9 @@ namespace Unity.TinyCharacterController.Check
 
             var filter = Physics2DQueryUtility.CreateEnvironmentFilter(_settings.EnvironmentLayer);
             var count = Physics2D.CircleCast(origin, _settings.Radius, Vector2.up, filter, Hits, distance);
-            return Physics2DQueryUtility.ClosestHit(Hits, count, distance, _ownColliders, out closestHit);
+            // The character passes through one-way platforms (OneWayPlatform2D) from below.
+            return Physics2DQueryUtility.ClosestHit(Hits, count, distance, _ownColliders,
+                OneWayMode.Ignore, 0, out closestHit);
         }
 
         private void OnDrawGizmosSelected()

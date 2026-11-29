@@ -10,7 +10,10 @@ namespace Unity.TinyCharacterController.Effect
     /// <summary>
     /// This component that moves a character riding on a moving object.
     /// If an object with a ground collider has the MovePlatform component, it will follow the movement.
-    /// When leaves from the ground, the movement amount is converted to acceleration and set to the character.
+    /// When leaves from the ground, the movement amount is converted to acceleration and set to the character
+    /// (unless <see cref="InheritVelocityOnLeave"/> is false).
+    /// Works with both GroundCheck and GroundCheck2D.
+    /// When the component is disabled, the platform and the velocity are cleared.
     /// </summary>
     [AddComponentMenu(MenuList.MenuEffect + nameof(MoveWithPlatform))]
     [DisallowMultipleComponent]
@@ -34,6 +37,23 @@ namespace Unity.TinyCharacterController.Effect
         /// </summary>
         [SerializeField, Range(0f, 1f)] 
         private float _drag = 0f;
+
+        /// <summary>
+        /// If true, the platform's velocity is kept as the character's velocity when the character leaves the platform.
+        /// If false, the character stops moving with the platform as soon as it leaves.
+        /// </summary>
+        [SerializeField]
+        private bool _inheritVelocityOnLeave = true;
+
+        /// <summary>
+        /// If true, the platform's velocity is kept as the character's velocity when the character leaves the platform.
+        /// If false, the character stops moving with the platform as soon as it leaves.
+        /// </summary>
+        public bool InheritVelocityOnLeave
+        {
+            get => _inheritVelocityOnLeave;
+            set => _inheritVelocityOnLeave = value;
+        }
         
         /// <summary>
         /// Reset additional vectors by MoveWithPlatform.
@@ -67,6 +87,17 @@ namespace Unity.TinyCharacterController.Effect
             TryGetComponent(out _gravity);
             TryGetComponent(out _transform);
             _platform = new Platform();
+        }
+
+        private void OnDisable()
+        {
+            // While disabled, the platform may move or be teleported.
+            // Clear it so that the movement is not added to the character when enabled again.
+            _platform?.Inactive();
+            _movePlatform = null;
+            _velocity = Vector3.zero;
+            _speed = 0;
+            OnPlatform = false;
         }
 
         private void UpdateState()
@@ -103,7 +134,7 @@ namespace Unity.TinyCharacterController.Effect
     
             if ( _gravity.IsLeaved )
             {
-                _velocity = _platform.DeltaPosition.normalized * _speed ;
+                _velocity = _inheritVelocityOnLeave ? _platform.DeltaPosition.normalized * _speed : Vector3.zero;
                 _platform.Inactive();
             }
     

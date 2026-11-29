@@ -2,6 +2,20 @@
 
 この CHANGELOG は、このフォーク（Extended_Project_TCC）で加えた変更だけを記録する。0.7.0 までの変更内容は記録していない。
 
+## [0.8.0] - 2026-11-29
+
+### Added
+
+- `OneWayPlatform2D`（`Unity.TinyCharacterController.Modifier`、アセンブリ `TinyCharacterController.Physics2D`）: 2D のコライダーを一方通行の足場（すり抜け床）にする目印のコンポーネント。`CharacterBrain2D`・`GroundCheck2D`・`HeadContactCheck2D` で動くキャラクターは、横と下からはすり抜け、上面に乗れる。足元が上面 − `Tolerance` より上にあるときだけ足場として扱う。上へ動く足場に乗っているときにすり抜けないように、前のフレームの上面も使う
+- `MoveWithPlatform`: 床から離れたときに床の速度を引き継ぐかどうかを選ぶ `InheritVelocityOnLeave` を追加した（既定は true で、これまでと同じ）
+- `Documentations/` に `OneWayPlatform2D` の文書を追加した
+
+### Changed
+
+- `CharacterBrain2D`・`GroundCheck2D`・`HeadContactCheck2D`: `OneWayPlatform2D` を付けたコライダーを一方通行の足場として扱う。付けていないコライダーの扱いは変えていない
+- `MoveWithPlatform`: 無効にしたときに、乗っている床と速度を消すようにした。無効の間に床が動いたりワープしたりした分が、有効に戻したときにキャラクターに加わっていた
+- `MoveWithPlatform` は `GroundCheck2D` と組み合わせても使える（テストを追加した）。床に `MovePlatform` を付け、床を動かすスクリプトは `DefaultExecutionOrder` を -101 より小さくする
+
 ## [0.7.4] - 2026-11-29
 
 ### Added

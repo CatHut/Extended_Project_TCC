@@ -67,6 +67,7 @@
 
 ## Modifier
 * [ Ladder ]( ./Components/Runtime/Ladder_ja.md )
+* [ OneWayPlatform2D ]( ./Components/Runtime/OneWayPlatform2D_ja.md )
 * [ RootMotionReceiver ]( ./Components/Runtime/RootMotionReceiver_ja.md )
 
 

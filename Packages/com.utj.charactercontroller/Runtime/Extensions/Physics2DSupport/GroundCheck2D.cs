@@ -134,7 +134,9 @@ namespace Unity.TinyCharacterController.Check
         {
             var filter = Physics2DQueryUtility.CreateEnvironmentFilter(_settings.EnvironmentLayer);
             var count = Physics2D.Raycast(position, Vector2.down, filter, Hits, distance);
-            return Physics2DQueryUtility.ClosestHit(Hits, count, distance, _ownColliders, out hit);
+            // One-way platforms (OneWayPlatform2D) are ground only while the start position is above them.
+            return Physics2DQueryUtility.ClosestHit(Hits, count, distance, _ownColliders,
+                OneWayMode.StandOnly, position.y, out hit);
         }
 
         void IEarlyUpdateComponent.OnUpdate(float deltaTime)
@@ -150,7 +152,9 @@ namespace Unity.TinyCharacterController.Check
 
             var filter = Physics2DQueryUtility.CreateEnvironmentFilter(_settings.EnvironmentLayer);
             var count = Physics2D.CircleCast(origin, radius, Vector2.down, filter, Hits, distance);
-            var isHit = Physics2DQueryUtility.ClosestHit(Hits, count, distance, _ownColliders, out var hit);
+            // One-way platforms (OneWayPlatform2D) are ground only while the feet are above their top surface.
+            var isHit = Physics2DQueryUtility.ClosestHit(Hits, count, distance, _ownColliders,
+                OneWayMode.StandOnly, position.y, out var hit);
 
             if (isHit)
             {

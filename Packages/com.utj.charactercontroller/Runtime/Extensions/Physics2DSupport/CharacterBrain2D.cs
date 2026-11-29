@@ -1,5 +1,6 @@
 using Unity.TinyCharacterController.Core;
 using Unity.TinyCharacterController.Interfaces.Components;
+using Unity.TinyCharacterController.Modifier;
 using Unity.TinyCharacterController.Utility;
 using UnityEngine;
 
@@ -14,6 +15,9 @@ namespace Unity.TinyCharacterController.Brain
     /// When the capsule hits a collider, the character stops in front of it and slides along the surface.
     /// The height and width of the capsule are determined by
     /// <see cref="CharacterSettings.Height"/> and <see cref="CharacterSettings.Radius"/>.
+    ///
+    /// Colliders with <see cref="OneWayPlatform2D"/> are one-way platforms: the character passes through them
+    /// from the sides and from below, and stands on their top surface.
     ///
     /// Use the 2D checks (GroundCheck2D, HeadContactCheck2D) with this brain.
     /// The 3D checks do not detect 2D colliders.
@@ -310,6 +314,10 @@ namespace Unity.TinyCharacterController.Brain
         /// Pushes the capsule out of the environment colliders that it overlaps, along the shortest way out,
         /// and leaves the skin width as a gap. This happens when the capsule sinks into a collider
         /// (for example, a moving Kinematic collider moves into the character).
+        ///
+        /// One-way platforms push the capsule only straight up onto their top surface, and only while
+        /// the character can stand on them (<see cref="OneWayPlatform2D.CanStandOn"/>).
+        /// Ordinary colliders are resolved first, so a character pressed down by a ceiling falls through the platform.
         /// </summary>
         private Vector2 Depenetrate(Vector2 position)
         {
@@ -330,11 +338,19 @@ namespace Unity.TinyCharacterController.Brain
 
                 var found = false;
                 var deepest = default(ColliderDistance2D);
+                var lift = 0f;
                 for (var j = 0; j < count; j++)
                 {
                     var other = Overlaps[j];
                     if (other == null || _ownColliders.Contains(other))
                         continue;
+
+                    if (OneWayPlatform2D.TryGet(other, out var platform))
+                    {
+                        if (platform.CanStandOn(position.y))
+                            lift = Mathf.Max(lift, platform.Top + _skinWidth - position.y);
+                        continue;
+                    }
 
                     var distance = Physics2D.Distance(_capsule, other);
                     if (!distance.isValid || !distance.isOverlapped)
@@ -348,7 +364,13 @@ namespace Unity.TinyCharacterController.Brain
                 }
 
                 if (!found)
-                    break;
+                {
+                    if (lift <= 0)
+                        break;
+
+                    position.y += lift;
+                    continue;
+                }
 
                 // The normal points from the capsule to the other collider, and the distance is negative.
                 position += deepest.normal * (deepest.distance - _skinWidth);
@@ -390,6 +412,12 @@ namespace Unity.TinyCharacterController.Brain
                 if (hit.collider == null || _ownColliders.Contains(hit.collider) ||
                     hit.distance <= 0 || hit.distance > min ||
                     Vector2.Dot(hit.normal, direction) >= 0)
+                    continue;
+
+                // One-way platforms stop only a downward movement onto their top surface,
+                // while the feet are above it.
+                if (OneWayPlatform2D.TryGet(hit.collider, out var platform) &&
+                    (direction.y >= 0 || hit.normal.y <= 0 || platform.CanStandOn(position.y) == false))
                     continue;
 
                 min = hit.distance;

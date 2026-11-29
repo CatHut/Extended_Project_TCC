@@ -57,6 +57,17 @@ namespace Unity.TinyCharacterController.Utility
         public static bool ClosestHit(RaycastHit2D[] hits, int count, float maxDistance,
             OwnCollider2DCache ownColliders, out RaycastHit2D closestHit)
         {
+            return ClosestHit(hits, count, maxDistance, ownColliders, OneWayMode.Block, 0, out closestHit);
+        }
+
+        /// <summary>
+        /// Finds the closest hit like <see cref="ClosestHit(RaycastHit2D[], int, float, OwnCollider2DCache, out RaycastHit2D)"/>,
+        /// and treats one-way platforms (<see cref="Modifier.OneWayPlatform2D"/>) as the mode says.
+        /// </summary>
+        /// <param name="feetY">The height of the character's feet. Used by <see cref="OneWayMode.StandOnly"/>.</param>
+        public static bool ClosestHit(RaycastHit2D[] hits, int count, float maxDistance,
+            OwnCollider2DCache ownColliders, OneWayMode oneWayMode, float feetY, out RaycastHit2D closestHit)
+        {
             var min = maxDistance;
             closestHit = default;
             var isHit = false;
@@ -68,6 +79,9 @@ namespace Unity.TinyCharacterController.Utility
                     ownColliders.Contains(hit.collider))
                     continue;
 
+                if (oneWayMode != OneWayMode.Block && IsPassedThrough(hit, oneWayMode, feetY))
+                    continue;
+
                 min = hit.distance;
                 closestHit = hit;
                 isHit = true;
@@ -75,5 +89,35 @@ namespace Unity.TinyCharacterController.Utility
 
             return isHit;
         }
+
+        /// <summary>
+        /// True if the hit is a one-way platform that the character passes through.
+        /// </summary>
+        private static bool IsPassedThrough(in RaycastHit2D hit, OneWayMode oneWayMode, float feetY)
+        {
+            if (Modifier.OneWayPlatform2D.TryGet(hit.collider, out var platform) == false)
+                return false;
+
+            if (oneWayMode == OneWayMode.Ignore)
+                return true;
+
+            // Stand only on the top surface, and only while the feet are above it.
+            return hit.normal.y <= 0 || platform.CanStandOn(feetY) == false;
+        }
+    }
+
+    /// <summary>
+    /// How a query treats one-way platforms (<see cref="Modifier.OneWayPlatform2D"/>).
+    /// </summary>
+    internal enum OneWayMode
+    {
+        /// <summary>Treat them as ordinary colliders.</summary>
+        Block,
+
+        /// <summary>Hit only their top surface, and only while the character's feet are above it.</summary>
+        StandOnly,
+
+        /// <summary>Ignore them.</summary>
+        Ignore,
     }
 }

@@ -158,6 +158,24 @@ namespace Unity.TinyCharacterController.Control
             set =>_moveSpeed = value;
         }
 
+        /// <summary>
+        /// Brake strength
+        /// </summary>
+        public float BrakePower
+        {
+            get => _brakePower;
+            set => _brakePower = value;
+        }
+
+        /// <summary>
+        /// Acceleration
+        /// </summary>
+        public float Accelerator
+        {
+            get => _accelerator;
+            set => _accelerator = value;
+        }
+
         public float DeltaDirectionAngle => Vector3.SignedAngle(_transform.forward, _moveDirection, Vector3.up);
 
         /// <summary>.

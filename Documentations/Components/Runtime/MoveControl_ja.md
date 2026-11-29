@@ -18,8 +18,8 @@
 |------------------|------|
 | `_moveSpeed` | キャラクターの最大移動速度。 |
 | `_turnSpeed` | モデルの回転速度。 |
-| `_brakePower` | ブレーキ強度。 |
-| `_accelerator` | 加速度。 |
+| `_brakePower` | ブレーキ強度。実行中は `BrakePower` で読み書きできる。 |
+| `_accelerator` | 加速度。実行中は `Accelerator` で読み書きできる。 |
 | `_angle` | 動ける斜面の角度。 |
 | `_lockAxis` | 移動制限軸。 |
 | `_movePriority` | 移動優先度。 |

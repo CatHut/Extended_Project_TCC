@@ -18,8 +18,8 @@
 |------------------|------|
 | `_moveSpeed` | Maximum movement speed of the character. |
 | `_turnSpeed` | Rotation speed of the character. |
-| `_brakePower` | Brake strength. |
-| `_accelerator` | Acceleration. |
+| `_brakePower` | Brake strength. Can be read and written at runtime via `BrakePower`. |
+| `_accelerator` | Acceleration. Can be read and written at runtime via `Accelerator`. |
 | `_angle` | Angle of the movable slope. |
 | `_lockAxis` | Axis for movement restriction. |
 | `_movePriority` | Movement priority. |

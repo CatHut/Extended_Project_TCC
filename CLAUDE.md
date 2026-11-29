@@ -35,4 +35,5 @@ Project_TCC（Tiny Character Controller）を Unity 6.6 向けに更新・拡張
   - `BrainTest.回転("CharacterBrain")`・`BrainTest.回転("TransformBrain")`
   - `MoveWithPlatformTest.地面を回す`（TransformBrain・CharacterBrain）
 - バッチモードで失敗が出たら、Editor で流し直してから判断する。Editor が開いていなければ、ユーザに開いてもらう
+- **Editor で流すときも、Editor を前面に出しておく。** 背面だとフレームレートが落ち、`Physics2DSupportTest.着地した後は地面に留まる` が失敗する（足元の高さが 0.005 と 0.010 の間で揺れる。2026-11-30 確認。揺れの原因は未調査）。失敗したら、前面で流し直してから判断する
 - このプロジェクトを開くと、`Assets/AddressableAssetsData/AssetGroups/Built In Data.asset` が書き換わる（バッチモードでも Editor でも）。作業と関係ない差分なので、コミットに含めない

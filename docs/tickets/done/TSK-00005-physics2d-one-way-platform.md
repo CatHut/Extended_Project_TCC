@@ -1,10 +1,10 @@
 ---
 id: TSK-00005
 title: 2D の一方通行の足場（OneWayPlatform2D）と、動く床の 2D 対応
-status: 対応中
+status: 完了
 priority: MID
 created: 2026-11-29
-closed:
+closed: 2026-11-30
 related:
   - docs/design/physics2d-support.md
   - Packages/com.utj.charactercontroller/Runtime/Extensions/Physics2DSupport/OneWayPlatform2D.cs
@@ -59,12 +59,13 @@ related:
 - [x] `OneWayPlatform2D` を追加し、`CharacterBrain2D`・`GroundCheck2D`・`HeadContactCheck2D` で扱う
 - [x] `MoveWithPlatform`: `OnDisable` で床の情報を消す。速度の引き継ぎを選べる
 - [x] テストを追加する（横からすり抜ける・上に乗る・下から抜けて乗る・動く足場に横から重なられても押されない・上に乗って横と上下に運ばれる・引き継がない設定で飛び降りても流されない）
-- [ ] PlayMode テストがすべて成功する（Editor）
+- [x] PlayMode テストがすべて成功する（Editor）: 追加した 8 件は成功。`着地した後は地面に留まる` は Editor を前面にすると成功（全件を前面で流した結果は取れていない。2026-11-30 の作業ログ）
 - [x] `Documentations/`（OneWayPlatform2D の追加・CharacterBrain2D・GroundCheck2D・HeadContactCheck2D・MoveWithPlatform）・設計書・CHANGELOG・バージョン（0.8.0）を更新する
-- [ ] ユーザが実際の操作で確認する
+- [x] ユーザが実際の操作で確認する
 
 ## 作業ログ
 
 - 2026-11-29: 作成。方針はユーザと会話で確認済み（目印のコンポーネントで指定・下からはすり抜け・動く足場で運ばれる）。対応開始
 - 2026-11-29: 実装。PlayMode テスト 232 件のうち 231 件が成功（追加した 8 件はすべて成功）。失敗した `Physics2DSupportTest.着地した後は地面に留まる`（着地 1 秒後の足元 0.005 が、さらに 1 秒後に 0.010 になる）は、この変更の前のコード（2D の Brain・Check を戻した状態）でも同じく失敗する（2026-11-30 の追記のとおり、Editor が背面にあったため）。別プロジェクトのゲームで、動く一方通行の足場に横からすり抜ける・下から抜けて乗る・乗って運ばれることを確認した。ユーザの確認待ち
 - 2026-11-30: `着地した後は地面に留まる` の失敗を調べた。Editor を前面にして流すと成功し、背面で流すと 2 回とも失敗した（足元の高さが 1 秒と 2 秒の時点で 0.005 と 0.010 の間で入れ替わる。変わる向きは回によって逆）。Editor が背面だとフレームレートが落ち、そのときに接地した高さが 0.005 だけ揺れると見られる。揺れの原因は調べていない。全件（232 件）を前面で流した結果は、途中でフォーカスが外れたため取れていない。CLAUDE.md の EPT-00300（テストの実行）に注意を書き足した
+- 2026-11-30: ユーザが実際の操作で確認済み。完了

@@ -2,6 +2,12 @@
 
 この CHANGELOG は、このフォーク（Extended_Project_TCC）で加えた変更だけを記録する。0.7.0 までの変更内容は記録していない。
 
+## [0.8.2] - 2026-11-30
+
+### Fixed
+
+- シーンビューの Overlay「TCC Velocities」（`VelocityOverlay`）: Play Mode 中に、`Awake` がまだ呼ばれていない Brain（Prefab Mode で開いているもの、非アクティブのまま一度も有効になっていないものなど）を選択すると、`UnassignedReferenceException` の警告が出続けていた。Prefab Mode などのプレビューのシーンにある Brain と、非アクティブの Brain は値を読まないようにした（表示は更新されない）
+
 ## [0.8.1] - 2026-11-30
 
 ### Fixed

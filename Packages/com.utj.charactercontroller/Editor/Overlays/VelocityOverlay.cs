@@ -3,6 +3,7 @@ using Unity.TinyCharacterController.Interfaces.Components;
 using Unity.TinyCharacterController.Interfaces.Core;
 using UnityEditor;
 using UnityEditor.Overlays;
+using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Assertions;
 using UnityEngine.UIElements;
@@ -145,6 +146,10 @@ namespace TinyCharacterControllerEditor.Overlays
             if (EditorApplication.isPlaying == false || _brain == null)
                 return;
 
+            // Skip a Brain whose Awake has not run (it is not initialized and throws when read).
+            if (!IsRunning(_brain))
+                return;
+
             try
             {
                 // Update the values and refresh UI if there are changes.
@@ -178,6 +183,22 @@ namespace TinyCharacterControllerEditor.Overlays
             {
                 Debug.LogWarning(e);
             }
+        }
+
+        /// <summary>
+        /// Whether the Brain is running in Play Mode (its Awake has run).
+        /// Objects in a preview scene (e.g. Prefab Mode) never run their scripts, even in Play Mode.
+        /// Inactive objects are skipped too, because an object that has never been active has not run Awake.
+        /// </summary>
+        /// <param name="brain">The Brain to check</param>
+        /// <returns>True if the Brain can be read</returns>
+        private static bool IsRunning(IBrain brain)
+        {
+            if (brain is not Component component || component == null)
+                return false;
+
+            var gameObject = component.gameObject;
+            return gameObject.activeInHierarchy && !EditorSceneManager.IsPreviewScene(gameObject.scene);
         }
     }
 

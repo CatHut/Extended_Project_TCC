@@ -1,10 +1,10 @@
 ---
 id: ISS-00006
 title: MoveWithPlatform を Awake の前に選択すると、Gizmo の描画で NullReferenceException が出続ける
-status: 対応中
+status: 完了
 priority: MID
 created: 2026-11-30
-closed:
+closed: 2026-11-30
 related:
   - Packages/com.utj.charactercontroller/Runtime/Components/Effect/MoveWithPlatform.cs
   - Packages/com.utj.charactercontroller/Tests/Scripts/MoveWithPlatformTest.cs
@@ -47,9 +47,10 @@ Play Mode 中に `MoveWithPlatform` を付けたキャラクターを選択す�
 
 - [x] `Awake` の前に `OnDrawGizmosSelected` を呼んでも例外を出さないテストを追加する
 - [x] PlayMode テストがすべて成功する（Editor で 235 件）
-- [ ] ユーザが再現手順で例外が出ないことを確認する
+- [x] ユーザが再現手順で例外が出ないことを確認する
 
 ## 作業ログ
 
 - 2026-11-30: 作成・修正。ユーザから報告を受けた。原因をコードで確認し、修正とテストを加えた
 - 2026-11-30: PlayMode テスト 235 件（追加した 3 件を含む）がすべて成功。ユーザの確認待ち
+- 2026-11-30: ユーザが再現手順で例外が出ないことを確認。完了

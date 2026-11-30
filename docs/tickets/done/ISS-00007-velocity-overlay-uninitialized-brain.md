@@ -1,10 +1,10 @@
 ---
 id: ISS-00007
 title: Awake の前の Brain を選択すると、Overlay「TCC Velocities」で警告が出続ける
-status: 対応中
+status: 完了
 priority: LOW
 created: 2026-11-30
-closed:
+closed: 2026-11-30
 related:
   - ISS-00006
   - Packages/com.utj.charactercontroller/Editor/Overlays/VelocityOverlay.cs
@@ -49,10 +49,11 @@ Brain を選択すると、`TccEditorTool` が `VelocityOverlay` を作る。`Ve
 
 - [x] コンパイルが通る
 - [x] PlayMode テストがすべて成功する（Editor で 235 件）
-- [ ] ユーザが再現手順で警告が出ないことを確認する
-- [ ] ユーザが通常のシーンの Brain を選択したとき、Overlay の値が今までどおり更新されることを確認する
+- [x] ユーザが再現手順で警告が出ないことを確認する
+- [x] ユーザが通常のシーンの Brain を選択したとき、Overlay の値が今までどおり更新されることを確認する
 
 ## 作業ログ
 
 - 2026-11-30: 作成・修正。ユーザから報告を受けた。原因をコードで確認し、修正した
 - 2026-11-30: PlayMode テスト 235 件がすべて成功。ユーザの確認待ち
+- 2026-11-30: ユーザが再現手順で警告が出ないこと、通常のシーンの Brain で Overlay が表示・更新されることを確認。完了

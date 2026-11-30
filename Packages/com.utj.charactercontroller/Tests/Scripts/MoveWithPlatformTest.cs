@@ -25,6 +25,24 @@ namespace Unity.TinyCharacterController.Test
             ("Player-RigidbodyBrain", true)
         };
 
+#if UNITY_EDITOR
+        [Test]
+        public void Awake前に選択してもGizmoの描画で例外を出さない([ValueSource(nameof(_characterNames))] (string, bool) characterData)
+        {
+            // The characters in the test scene are inactive, so Awake has not run yet.
+            // The same state happens when the object is open in Prefab Mode during Play Mode.
+            var character = GetObjectAndComponentInRoot<Transform>(characterData.Item1);
+            Assume.That(character.gameObject.activeInHierarchy, Is.False);
+
+            var component = character.GetComponent<Effect.MoveWithPlatform>();
+            var method = typeof(Effect.MoveWithPlatform).GetMethod("OnDrawGizmosSelected",
+                System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+            Assert.That(method, Is.Not.Null);
+
+            Assert.DoesNotThrow(() => method.Invoke(component, null));
+        }
+#endif
+
         [UnityTest]
         public IEnumerator 地面を動かす([ValueSource(nameof(_characterNames))] (string, bool) characterData)
         {

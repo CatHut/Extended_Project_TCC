@@ -2,6 +2,12 @@
 
 この CHANGELOG は、このフォーク（Extended_Project_TCC）で加えた変更だけを記録する。0.7.0 までの変更内容は記録していない。
 
+## [0.8.1] - 2026-11-30
+
+### Fixed
+
+- `MoveWithPlatform`: Play Mode 中に、`Awake` がまだ呼ばれていないキャラクター（非アクティブのもの、Prefab Mode で開いているものなど）を選択すると、Gizmo の描画（`OnDrawGizmosSelected`）で `NullReferenceException` が出続けていた。`Awake` の前は Gizmo を描かないようにした。また、Gizmo の描画で `CharacterSettings` がなくても例外を出さないようにした
+
 ## [0.8.0] - 2026-11-29
 
 ### Added

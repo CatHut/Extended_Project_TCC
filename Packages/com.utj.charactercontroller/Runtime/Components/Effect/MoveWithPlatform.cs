@@ -155,6 +155,10 @@ namespace Unity.TinyCharacterController.Effect
             if (!Application.isPlaying)
                 return;
 
+            // Awake has not run yet (e.g. the object is inactive, or it is open in Prefab Mode during Play Mode).
+            if (_platform == null)
+                return;
+
             if (_platform.IsActive)
                 DrawPlatformGizmos();
 
@@ -164,7 +168,8 @@ namespace Unity.TinyCharacterController.Effect
 
         private void DrawPlatformGizmos()
         {
-            var offset = Vector3.up * GetComponent<CharacterSettings>().Height * 0.5f;
+            var height = TryGetComponent(out CharacterSettings settings) ? settings.Height : 0f;
+            var offset = Vector3.up * height * 0.5f;
             var trsPosition = transform.position;
             var direction = _platform.DeltaPosition.normalized;
             var drawPoint = trsPosition + offset + direction * _speed * 0.5f;

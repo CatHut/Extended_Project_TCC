@@ -34,6 +34,11 @@ namespace Unity.TinyCharacterController.Control
                  "Prevents the character from floating after landing when the root of the clip goes below its starting height (e.g. crouching on landing).")]
         [SerializeField] private bool _compensateBlockedDescent = true;
 
+        [Tooltip("When IsFixedPosition is enabled and the character is on the ground, do not move it below the ground height reported by GroundCheck. " +
+                 "Without this, CharacterController.Move settles the character lower than usual by the skin width, because the ground snap of the Brain is not applied while warping. " +
+                 "The clamped amount is also counted by Compensate Blocked Descent.")]
+        [SerializeField] private bool _clampToGround = true;
+
         private const float BlockedDescentThreshold = 0.0001f;
 
         private bool _isFixedPosition = false; // Perform movement with Warp, preventing external influences.
@@ -198,9 +203,32 @@ namespace Unity.TinyCharacterController.Control
                 // Use the delta position directly. Converting it to velocity and multiplying by this frame's deltaTime
                 // does not match the animation when the frame time fluctuates.
                 _requestedPosition = _transform.position + _deltaPosition;
+                if (_clampToGround)
+                    ClampToGround(ref _requestedPosition);
                 _hasRequestedPosition = true;
                 _warp.Move(_requestedPosition);
             }
+        }
+
+        /// <summary>
+        /// Keep the requested position from going below the ground while the character is on the ground.
+        /// The Brain normally snaps the character to the ground, but Warp moves it with CharacterController.Move only,
+        /// which stops it lower by the skin width of the CharacterController.
+        /// </summary>
+        private void ClampToGround(ref Vector3 position)
+        {
+            if (_hasGroundCheck == false || _groundCheck.IsOnGround == false)
+                return;
+
+            var groundHeight = _transform.position.y - _groundCheck.DistanceFromGround;
+            var below = groundHeight - position.y;
+            if (below <= 0f)
+                return;
+
+            position.y = groundHeight;
+            // The clamped descent was blocked by the ground, so cancel it from the following upward movement as well.
+            if (_compensateBlockedDescent && _deltaPosition.y < 0f)
+                _blockedDescent += Mathf.Min(below, -_deltaPosition.y);
         }
 
         /// <summary>

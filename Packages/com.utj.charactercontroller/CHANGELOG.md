@@ -2,6 +2,12 @@
 
 この CHANGELOG は、このフォーク（Extended_Project_TCC）で加えた変更だけを記録する。0.7.0 までの変更内容は記録していない。
 
+## [0.8.3] - 2026-12-13
+
+### Fixed
+
+- `AnimatorMoveControl`: `AnimatorMoveBehaviour` の `IsFixedPosition` が有効な間、接地しているキャラクターが `CharacterController` の skinWidth の分だけ地面より下に沈んでいた。Warp は `CharacterController.Move` だけで動かし、Brain がふだん行う地面に合わせる処理を通らないため。接地しているときは、移動先を GroundCheck の地面の高さより下にしないようにした（Clamp To Ground。初期値 有効）。止めた下降は Compensate Blocked Descent の対象にも数える
+
 ## [0.8.2] - 2026-11-30
 
 ### Fixed

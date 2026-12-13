@@ -31,7 +31,8 @@ namespace Unity.TinyCharacterController.Control
 
         [Header("Fixed Position")]
         [Tooltip("When IsFixedPosition is enabled, subtract the descent blocked by the ground (or other colliders) from the following upward movement. " +
-                 "Prevents the character from floating after landing when the root of the clip goes below its starting height (e.g. crouching on landing).")]
+                 "Prevents the character from floating after landing when the root of the clip goes below its starting height (e.g. crouching on landing). " +
+                 "The accumulated amount is cleared when the Animator moves to another state, so it does not cancel the upward movement of the next clip.")]
         [SerializeField] private bool _compensateBlockedDescent = true;
 
         [Tooltip("When IsFixedPosition is enabled and the character is on the ground, do not move it below the ground height reported by GroundCheck. " +
@@ -48,6 +49,7 @@ namespace Unity.TinyCharacterController.Control
         private float _blockedDescent; // Accumulated descent blocked by colliders, not yet cancelled.
         private bool _hasRequestedPosition; // Whether a position was requested by Warp in the previous frame.
         private Vector3 _requestedPosition; // Position requested by Warp in the previous frame.
+        private int _activeStateHash; // State the Animator is in or moving to. Used to clear the blocked descent when it changes.
         private float _turn; // Character's Y-axis direction.
         private bool _hasGroundCheck; // Enable GroundCheck correction.
 
@@ -121,6 +123,16 @@ namespace Unity.TinyCharacterController.Control
 
         void IUpdateComponent.OnUpdate(float deltaTime)
         {
+            // The blocked descent belongs to one clip (e.g. the crouch and rise of a landing).
+            // Clear it when the Animator starts moving to another state, so that it does not cancel the rise of the next clip.
+            var activeStateHash = _animator.IsInTransition(0)
+                ? _animator.GetNextAnimatorStateInfo(0).fullPathHash
+                : _animator.GetCurrentAnimatorStateInfo(0).fullPathHash;
+            if (activeStateHash != _activeStateHash)
+            {
+                _activeStateHash = activeStateHash;
+                _blockedDescent = 0f;
+            }
 
             var isInProgress = IsInProgress(_animator.GetCurrentAnimatorStateInfo(0), out var behaviour);
             if (isInProgress == false)
